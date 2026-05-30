@@ -1,54 +1,121 @@
-🚀 SmartWrite AI
+# SmartWrite AI
 
-**SmartWrite AI** is a lightweight, context-aware, 100% local desktop writing assistant built in Python. Unlike web-based grammar checkers that force you to copy and paste text, SmartWrite sits as a minimalist, always-on-top overlay that works universally across any application on your operating system (Chrome, VS Code, Discord, Word, etc.).
+SmartWrite AI is a lightweight desktop writing assistant for Windows. It runs as a small always-on-top overlay and helps correct selected text from almost any app, including browsers, editors, chat apps, and document tools.
 
-It utilizes a custom Two-Pass Natural Language Processing (NLP) engine to detect structural grammar issues and spelling mistakes without relying on external APIs or internet connectivity.
+The project is intentionally simple: it uses local Python logic for grammar rules, spelling suggestions, and personal vocabulary learning. There are no cloud APIs, subscriptions, or account requirements.
 
-✨ Key Features
+## Features
 
-🌐 Universal App Integration:** Works seamlessly over any text field in Windows.
-🧠 Two-Pass NLP Engine:** * *Pass 1 (Context & Grammar):* Fixes structural and homophone errors (e.g., *your/you're*, *to/too*) based on surrounding words.
+- Works across most Windows text fields and apps
+- Floating overlay that stays visible without taking focus from your current window
+- Hotkey-based scanning and correction
+- Local grammar fixes for common mistakes such as `your/you're`, `to/too`, `could of/could have`, and repeated words
+- Spellchecking with Python's built-in similarity matching
+- Learns custom words, names, and slang into a local `smartwrite_vocab.json` file
+- Accent color changes based on the active app
+- Hide/show shortcut for quickly moving the overlay off screen
 
-Pass 2 (Pattern Matching):* Uses `difflib` Gestalt pattern matching for intelligent spellchecking, utilizing strict cutoffs to preserve your intended meaning.
-👻 Ghost Window Architecture:** Utilizes Win32 API hooks (`WS_EX_NOACTIVATE`) to ensure the floating widget *never* steals your typing cursor or window focus.
-📈 Persistent Ghost Learning:** The AI actively adapts to your writing style. If you type localized slang or unique names, it silently studies structurally perfect sentences and saves unknown words to a local `smartwrite_vocab.json` file.
-🎨 Chameleon UI:** The UI actively monitors your OS and changes its accent color to match your active application (e.g., Green for Notepad, Amber for Chrome, Blurple for Discord).
-🖱️ Dynamic Expansion:** Click the widget to smoothly drop down and read longer paragraph corrections. 
- 
----
+## Requirements
 
-🛠️ Installation
+- Windows 10 or Windows 11
+- Python 3.10 or newer
+- `pip`, which is included with most Python installs
 
-1. **Clone the repository:**
-   git clone [https://github.com/YourUsername/SmartWrite-AI.git](https://github.com/YourUsername/SmartWrite-AI.git)
-   cd SmartWrite-AI
-Install the required dependencies:
-SmartWrite relies heavily on standard Python libraries (tkinter, re, json, difflib, threading, ctypes). You only need to install the keyboard and window tracking modules:
+SmartWrite AI uses Windows-specific behavior for window tracking and focus handling, so macOS and Linux are not currently supported.
 
-Bash
-pip install pynput pygetwindow
+## Quick Start
 
-Run the application:
-Bash
-python smartwrite_ai.py
+1. Clone the repository:
 
-🎮 How to Use
-Once the script is running, the SmartWrite widget will appear in the top right corner of your screen. You can drag it anywhere using the top title bar.
+   ```bash
+   git clone https://github.com/YOUR-USERNAME/SmartWrite-AI-.git
+   cd SmartWrite-AI-
+   ```
 
-Hotkeys & Controls
-F8 (Scan): Highlights your current sentence or paragraph, copies it to the AI brain, and scans it for errors.
+2. Create and activate a virtual environment:
 
-Y (Apply Fix): If an error is found, pressing Y will execute a high-speed macro that deletes your incorrect text and pastes the AI's perfect correction.
+   ```bash
+   python -m venv .venv
+   .venv\Scripts\activate
+   ```
 
-I (Force Learn): Forces the AI to permanently learn the unique words or names in your sentence.
+3. Install dependencies:
 
-F9 (Boss Key): Instantly hides the widget off-screen. Press F9 again to return it to its exact previous coordinates.
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-🏗️ How it Works Under the Hood
-SmartWrite bypasses the need for heavy machine-learning models (like TensorFlow) by using highly optimized, rule-based probability arrays and Regex tokenization.
+4. Run the app:
 
-Tokenization & Punctuation Protection: It uses a custom Regex tokenizer (r"[\w']+|[.,!?;]+|\s+") to separate words from exact whitespace and punctuation. This guarantees that your symbols and spacing are never destroyed during the spellcheck process.
+   ```bash
+   python smartwrite.py
+   ```
 
-Aggressive vs. Strict Guessing: If a typo is minor, the AI requires an 80% match confidence to change it. If a word is complete gibberish, it drops the strictness to 55% to aggressively attempt a rescue, preventing the "real-word error" trap.
+The SmartWrite AI widget should appear near the top-right of your screen.
 
-Threaded Interception: The clipboard scanning and automated pasting mechanisms are pushed to background threads (threading.Thread) to ensure the Tkinter mainloop remains buttery smooth and responsive.
+## How To Use
+
+Select or place your cursor inside the text you want to scan, then use these shortcuts:
+
+| Shortcut | Action |
+| --- | --- |
+| `F8` | Scan the selected text, or scan the current line if nothing is selected |
+| `Y` | Apply the suggested correction |
+| `I` | Teach SmartWrite the current words and keep your original text |
+| `F9` | Hide or show the widget |
+
+You can drag the widget by its title bar. If a suggested correction is long, click the widget text to expand it.
+
+## How It Works
+
+SmartWrite AI uses a local two-pass correction flow:
+
+1. Grammar rules fix common structural mistakes and known phrase patterns.
+2. Tokenized spellchecking compares unknown words against a local vocabulary while preserving punctuation and spacing.
+
+When a sentence does not need correction, SmartWrite can learn unknown words from it. Learned words are stored in `smartwrite_vocab.json`, which is created automatically the first time the app learns something.
+
+## Project Structure
+
+```text
+SmartWrite-AI-
+|-- smartwrite.py       # Main desktop app and correction engine
+|-- requirements.txt    # Python dependencies
+`-- README.md           # Project documentation
+```
+
+## Troubleshooting
+
+### Python is not recognized
+
+Install Python from [python.org](https://www.python.org/downloads/) and make sure **Add Python to PATH** is selected during installation.
+
+### The app does not respond to hotkeys
+
+Try running the terminal as Administrator. Some apps, especially apps running with elevated permissions, may block keyboard automation from a normal user process.
+
+### Text is not replaced correctly
+
+SmartWrite uses copy, selection, and paste automation. Make sure the target app supports normal keyboard shortcuts such as `Ctrl+C`, `Ctrl+V`, and `Shift+Home`.
+
+### A custom word keeps getting corrected
+
+Scan the sentence and press `I` to teach SmartWrite your word. The word will be saved locally in `smartwrite_vocab.json`.
+
+## Privacy
+
+SmartWrite AI runs locally on your computer. It does not send your text to an external API or remote server.
+
+## Notes For Contributors
+
+This is a small Python desktop project. Good first improvements include:
+
+- Expanding the grammar rule list
+- Improving vocabulary coverage
+- Adding tests for the correction engine
+- Packaging the app into a Windows executable
+- Adding a settings panel for shortcuts and learned vocabulary
+
+## License
+
+No license has been added yet. If you plan to publish this repository publicly, consider adding an open-source license such as MIT.
